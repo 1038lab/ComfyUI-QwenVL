@@ -1,5 +1,25 @@
 # ComfyUI-QwenVL Update Log
 
+# Release Notes: v2.4.0 (2026-12-22)
+
+### Unified Nodes with Collapsible Advanced Panel
+- **Single-Node Experience**: Merged `QwenVL (Advanced)` into `QwenVL` and `QwenVL Advanced (GGUF)` into `QwenVL (GGUF)`. Each node stays compact by default and reveals all fine-tuning options with one click on the **Advanced** toggle button (compatible with both ComfyUI WebUI 1.0 and WebUI 2.0).
+- **Legacy Compatibility & Deprecation Notice**: `AILab_QwenVL_Advanced` and `AILab_QwenVL_GGUF_Advanced` have been moved to legacy compatibility mode (`DEPRECATED = True`, hidden from new node menus). Existing workflows will continue to load and run for now, but **please migrate your workflows to `QwenVL` and `QwenVL (GGUF)` soon—the old Advanced nodes will be permanently removed in 1–2 future releases**.
+
+### Multi-Image Batch, Thinking Mode & Custom System Prompts
+- **Native Multi-Image Batch Support** (#190, #189): Connecting an image batch (for example via ComfyUI's `Batch Images`) to the `image` input now passes every image in order to both HuggingFace and GGUF Qwen-VL models instead of only the first frame.
+- **Thinking Mode Toggle** (#189): Added an optional `enable_thinking` toggle (default `False`) under **Advanced** on both `QwenVL` and `QwenVL (GGUF)` so supported Qwen reasoning models can output full chain-of-thought reasoning on demand.
+- **Custom System Prompts & Raw Structured Output** (#196):
+  - Added optional `custom_system_prompt` under **Advanced** on `QwenVL` and `QwenVL (GGUF)` so image-to-image prompt enhancers (such as Qwen-Image-2.1) can combine multi-image inputs with custom system instructions.
+  - When a `custom_system_prompt` is provided to `QwenVL Prompt Enhancer` or `QwenVL Prompt Enhancer (GGUF)`, the node now respects your prompt verbatim without appending conflicting anti-JSON/anti-`<think>` rules or overriding it on retry.
+- **Expanded Token Limit** (#196): Raised `max_tokens` ceiling up to `32768` across `QwenVL`, `QwenVL (GGUF)`, and both Prompt Enhancer nodes so long thinking outputs are never cut off.
+
+### Performance & Documentation Fixes
+- **GGUF CUDA Flash Attention** (PR #194): Automatically enables `flash_attn=True` for CUDA GGUF models (when supported by the installed `llama-cpp-python` build), significantly reducing vision-encoder VRAM usage on large models such as Qwen3.8-27B and preventing 24 GB GPU OOM crashes.
+- **Updated GGUF Model Links** (#191): Corrected the Qwen3.5, Qwen3.6, and Qwen3.8 GGUF download links in `README.md` and `README_zh.md` to match the live Unsloth repositories in `gguf_models.json`.
+
+---
+
 # Release Notes: v2.3.2 (2026-09-13)
 
 <img width="2048" height="1173" alt="53dbf10e-721f-494e-a834-34c4d25741c9" src="https://github.com/user-attachments/assets/c9182481-758d-4bd5-99bf-7b40330e4689" />

@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 __repo_name__ = "ComfyUI-QwenVL"
-__version__ = "2.3.2"
+__version__ = "2.4.0"
 
 # Locate current and node directories
 current_dir = Path(__file__).parent
@@ -25,6 +25,7 @@ LEGACY_ROOT_FILES = [
     "AILab_QwenVL_GGUF_PromptEnhancer.py",
     "AILab_QwenVL_PromptEnhancer.py",
     "AILab_System_Prompts.json",
+    "AILab_Utils.py",
 ]
 
 

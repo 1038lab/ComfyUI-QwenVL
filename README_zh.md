@@ -6,6 +6,10 @@ ComfyUI-QwenVL 为 ComfyUI 提供全方位的视觉语言与深度推理能力�
 
 ## **📰 新闻与更新**
 
+* **2026/12/22**: **v2.4.0** 节点合二为一（可折叠 Advanced 面板）、多图批量输入、Thinking 开关与 GGUF CUDA Flash Attention！ [[更新说明](update.md#release-notes-v240-2026-12-22)]
+  * **普通/高级节点合二为一**：`QwenVL` 与 `QwenVL (GGUF)` 整合全部高级参数，默认保持精简界面，点击底部 **Advanced** 按钮即可一键展开/折叠。原 Advanced 节点已移入 Legacy 兼容层（菜单中隐藏），并**将在未来 1–2 个版本后正式删除**，请老用户尽快将工作流迁移至合并后的 `QwenVL` / `QwenVL (GGUF)` 节点。
+  * **多图 Batch、Thinking 开关与自定义 System Prompt**：`image` 输入支持完整批量多图，新增 `enable_thinking` 与 `custom_system_prompt` 选项，提示词增强器在自定义 System Prompt 下完整保留 JSON 等结构化输出，并将 `max_tokens` 上限提升至 `32768`。
+  * **GGUF CUDA Flash Attention**：CUDA 环境下自动开启 Flash Attention，显著降低 27B 等大尺寸视觉模型显存占用，避免 24GB 显卡 OOM。
 * **2026/09/13**: **v2.3.2** 支持自定义/跨盘模型路径与 hf-mirror 下载加速！ [[更新说明](update.md#release-notes-v232-2026-09-13)]
   * **外置盘与跨盘模型直通支持**：直接读取存放于其他盘或现有目录的 HuggingFace 和 GGUF 模型，跳过重复联网下载。无缝兼容 ComfyUI 的 `extra_model_paths.yaml`（不区分大小写支持 `LLM` / `llm` 和 `gguf`），保持 `custom_models.json` 配置纯净统一。
   * **hf-mirror.com 国内高速镜像**：`AILab_HuggingFaceDownloader` 节点内置一键下载源切换，支持国内网络满速下载完整模型、GGUF 单文件及 `mmproj` 视觉投影文件。
@@ -153,9 +157,9 @@ pip install sageattention
 | Qwen-VL (GGUF) | Qwen3-VL-8B-Instruct-GGUF | [Qwen/Qwen3-VL-8B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF) |  | Qwen3VL-8B-Instruct-F16.gguf, Qwen3VL-8B-Instruct-Q4_K_M.gguf, Qwen3VL-8B-Instruct-Q8_0.gguf | mmproj-Qwen3VL-8B-Instruct-F16.gguf |
 | Qwen-VL (GGUF) | Qwen3-VL-4B-Thinking-GGUF | [Qwen/Qwen3-VL-4B-Thinking-GGUF](https://huggingface.co/Qwen/Qwen3-VL-4B-Thinking-GGUF) |  | Qwen3VL-4B-Thinking-F16.gguf, Qwen3VL-4B-Thinking-Q4_K_M.gguf, Qwen3VL-4B-Thinking-Q8_0.gguf | mmproj-Qwen3VL-4B-Thinking-F16.gguf |
 | Qwen-VL (GGUF) | Qwen3-VL-8B-Thinking-GGUF | [Qwen/Qwen3-VL-8B-Thinking-GGUF](https://huggingface.co/Qwen/Qwen3-VL-8B-Thinking-GGUF) |  | Qwen3VL-8B-Thinking-F16.gguf, Qwen3VL-8B-Thinking-Q4_K_M.gguf, Qwen3VL-8B-Thinking-Q8_0.gguf | mmproj-Qwen3VL-8B-Thinking-F16.gguf |
-| Qwen-VL (GGUF) | Qwen3.5-VL-7B-Instruct-GGUF | [Qwen/Qwen3.5-VL-7B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen3.5-VL-7B-Instruct-GGUF) |  | Qwen3.5VL-7B-Instruct-F16.gguf, Qwen3.5VL-7B-Instruct-Q4_K_M.gguf, Qwen3.5VL-7B-Instruct-Q8_0.gguf | mmproj-Qwen3.5VL-7B-Instruct-F16.gguf |
-| Qwen-VL (GGUF) | Qwen3.6-VL-MoE-Instruct-GGUF | [Qwen/Qwen3.6-VL-MoE-Instruct-GGUF](https://huggingface.co/Qwen/Qwen3.6-VL-MoE-Instruct-GGUF) |  | Qwen3.6VL-MoE-Instruct-F16.gguf, Qwen3.6VL-MoE-Instruct-Q4_K_M.gguf, Qwen3.6VL-MoE-Instruct-Q8_0.gguf | mmproj-Qwen3.6VL-MoE-Instruct-F16.gguf |
-| Qwen-VL (GGUF) | Qwen3.8-VL-14B-Instruct-GGUF | [Qwen/Qwen3.8-VL-14B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen3.8-VL-14B-Instruct-GGUF) |  | Qwen3.8VL-14B-Instruct-F16.gguf, Qwen3.8VL-14B-Instruct-Q4_K_M.gguf, Qwen3.8VL-14B-Instruct-Q8_0.gguf | mmproj-Qwen3.8VL-14B-Instruct-F16.gguf |
+| Qwen-VL (GGUF) | Qwen3.5-4B-UD-GGUF | [unsloth/Qwen3.5-4B-GGUF](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) |  | Qwen3.5-4B-UD-Q4_K_XL.gguf | mmproj-BF16.gguf |
+| Qwen-VL (GGUF) | Qwen3.6-27B-UD-GGUF | [unsloth/Qwen3.6-27B-GGUF](https://huggingface.co/unsloth/Qwen3.6-27B-GGUF) |  | Qwen3.6-27B-UD-Q3_K_XL.gguf | mmproj-BF16.gguf |
+| Qwen-VL (GGUF) | Qwen3.8-27B-UD-GGUF | [unsloth/Qwen3.8-27B-GGUF](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) |  | Qwen3.8-27B-UD-Q3_K_XL.gguf | mmproj-BF16.gguf |
 
 ## **📖 使用方法**
 
@@ -169,7 +173,7 @@ pip install sageattention
 
 ### **高级用法**
 
-如需更多控制，请使用 **"QwenVL (Advanced)"** 节点。这使您可以访问详细的生成参数，如温度、top\_p、束搜索和设备选择。
+点击 **"QwenVL"** 或 **"QwenVL (GGUF)"** 节点底部的 **Advanced** 按钮，即可展开温度（`temperature`）、`top_p`、设备选择、`custom_system_prompt`、`enable_thinking` 及 GGUF 上下文等全部高级参数，无需切换节点。
 
 ## **⚙️ 参数详解**
 
@@ -180,7 +184,7 @@ pip install sageattention
 | **attention\_mode** | 注意力机制：auto（Sage→Flash→SDPA）、sage、flash\_attention\_2、sdpa | auto | auto、sage、flash\_attention\_2、sdpa | 标准 & 高级 |
 | **preset\_prompt** | 为常见任务预定义的一系列提示词。 | "Describe this..." | 任意文本 | 标准 & 高级 |
 | **custom\_prompt** | 自定义文本提示词。如果提供，将覆盖预设提示词。 |  | 任意文本 | 标准 & 高级 |
-| **max\_tokens** | 要生成的最大新词元（token）数量。 | 1024 | 64-2048 | 标准 & 高级 |
+| **max\_tokens** | 要生成的最大新词元（token）数量。 | 512 | 64-32768 | 标准 & 高级 |
 | **keep\_model\_loaded** | 将模型保留在显存中，以便后续运行更快。 | True | True/False | 标准 & 高级 |
 | **seed** | 随机种子，用于确保生成结果的可复现性。 | 1 | 1 - 2^64-1 | 标准 & 高级 |
 | **temperature** | 控制随机性。值越高 = 更具创造性。（当 num\_beams 为 1 时使用）。 | 0.6 | 0.1-1.0 | 仅高级 |

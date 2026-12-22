@@ -5,6 +5,10 @@ The ComfyUI-QwenVL suite brings Alibaba Cloud’s next-generation vision-languag
 ![QwenVL_V1.1.0](https://github.com/user-attachments/assets/13e89746-a04e-41a3-9026-7079b29e149c)
 
 ## **📰 News & Updates**
+* **2026/12/22**: **v2.4.0** Unified Nodes with Collapsible Advanced Panel, Multi-Image Batch, Thinking Mode & CUDA Flash Attention! [[Update](update.md#release-notes-v240-2026-12-22)]
+  * **Unified Nodes with Advanced Toggle**: Merged `QwenVL (Advanced)` and `QwenVL Advanced (GGUF)` into `QwenVL` and `QwenVL (GGUF)` with a one-click collapsible **Advanced** button. The old Advanced nodes have been moved to legacy compatibility mode (hidden from menus) and **will be removed in 1–2 future releases**—please update existing workflows soon.
+  * **Multi-Image Batch, Thinking Mode & Custom System Prompts**: Full image batch support on `image`, optional `enable_thinking` & `custom_system_prompt` controls, verbatim custom-system-prompt preservation for structured JSON enhancers (e.g. Qwen-Image-2.1), and `max_tokens` up to `32768`.
+  * **CUDA Flash Attention for GGUF**: Automatically enables Flash Attention on CUDA for GGUF vision encoders to prevent OOM on large 27B models.
 * **2026/09/13**: **v2.3.2** Custom File Directories & Mirror Download Acceleration! [[Update](update.md#release-notes-v232-2026-09-13)]
   * **Multi-Drive & Local Folder Support**: Directly load HuggingFace and GGUF models stored on other drives without re-downloading via seamless `extra_model_paths.yaml` integration (case-insensitive `LLM`/`llm` and `gguf`) or directory links.
   * **hf-mirror.com Download Acceleration**: Added one-click download source toggle in `AILab_HuggingFaceDownloader` for fast downloads in mainland China.
@@ -159,9 +163,9 @@ The models will be automatically downloaded on first use. If you prefer to downl
 | Qwen-VL (GGUF) | Qwen3-VL-8B-Instruct-GGUF | [Qwen/Qwen3-VL-8B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF) |  | Qwen3VL-8B-Instruct-F16.gguf, Qwen3VL-8B-Instruct-Q4_K_M.gguf, Qwen3VL-8B-Instruct-Q8_0.gguf | mmproj-Qwen3VL-8B-Instruct-F16.gguf |
 | Qwen-VL (GGUF) | Qwen3-VL-4B-Thinking-GGUF | [Qwen/Qwen3-VL-4B-Thinking-GGUF](https://huggingface.co/Qwen/Qwen3-VL-4B-Thinking-GGUF) |  | Qwen3VL-4B-Thinking-F16.gguf, Qwen3VL-4B-Thinking-Q4_K_M.gguf, Qwen3VL-4B-Thinking-Q8_0.gguf | mmproj-Qwen3VL-4B-Thinking-F16.gguf |
 | Qwen-VL (GGUF) | Qwen3-VL-8B-Thinking-GGUF | [Qwen/Qwen3-VL-8B-Thinking-GGUF](https://huggingface.co/Qwen/Qwen3-VL-8B-Thinking-GGUF) |  | Qwen3VL-8B-Thinking-F16.gguf, Qwen3VL-8B-Thinking-Q4_K_M.gguf, Qwen3VL-8B-Thinking-Q8_0.gguf | mmproj-Qwen3VL-8B-Thinking-F16.gguf |
-| Qwen-VL (GGUF) | Qwen3.5-VL-7B-Instruct-GGUF | [Qwen/Qwen3.5-VL-7B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen3.5-VL-7B-Instruct-GGUF) |  | Qwen3.5VL-7B-Instruct-F16.gguf, Qwen3.5VL-7B-Instruct-Q4_K_M.gguf, Qwen3.5VL-7B-Instruct-Q8_0.gguf | mmproj-Qwen3.5VL-7B-Instruct-F16.gguf |
-| Qwen-VL (GGUF) | Qwen3.6-VL-MoE-Instruct-GGUF | [Qwen/Qwen3.6-VL-MoE-Instruct-GGUF](https://huggingface.co/Qwen/Qwen3.6-VL-MoE-Instruct-GGUF) |  | Qwen3.6VL-MoE-Instruct-F16.gguf, Qwen3.6VL-MoE-Instruct-Q4_K_M.gguf, Qwen3.6VL-MoE-Instruct-Q8_0.gguf | mmproj-Qwen3.6VL-MoE-Instruct-F16.gguf |
-| Qwen-VL (GGUF) | Qwen3.8-VL-14B-Instruct-GGUF | [Qwen/Qwen3.8-VL-14B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen3.8-VL-14B-Instruct-GGUF) |  | Qwen3.8VL-14B-Instruct-F16.gguf, Qwen3.8VL-14B-Instruct-Q4_K_M.gguf, Qwen3.8VL-14B-Instruct-Q8_0.gguf | mmproj-Qwen3.8VL-14B-Instruct-F16.gguf |
+| Qwen-VL (GGUF) | Qwen3.5-4B-UD-GGUF | [unsloth/Qwen3.5-4B-GGUF](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) |  | Qwen3.5-4B-UD-Q4_K_XL.gguf | mmproj-BF16.gguf |
+| Qwen-VL (GGUF) | Qwen3.6-27B-UD-GGUF | [unsloth/Qwen3.6-27B-GGUF](https://huggingface.co/unsloth/Qwen3.6-27B-GGUF) |  | Qwen3.6-27B-UD-Q3_K_XL.gguf | mmproj-BF16.gguf |
+| Qwen-VL (GGUF) | Qwen3.8-27B-UD-GGUF | [unsloth/Qwen3.8-27B-GGUF](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) |  | Qwen3.8-27B-UD-Q3_K_XL.gguf | mmproj-BF16.gguf |
 
 ## **📖 Usage**
 
@@ -175,7 +179,7 @@ The models will be automatically downloaded on first use. If you prefer to downl
 
 ### **Advanced Usage**
 
-For more control, use the **"QwenVL (Advanced)"** node. This gives you access to detailed generation parameters like temperature, top\_p, beam search, and device selection.
+Click the **Advanced** button at the bottom of **"QwenVL"** or **"QwenVL (GGUF)"** to expand fine-grained controls such as `temperature`, `top_p`, `device`, `custom_system_prompt`, `enable_thinking`, and GGUF context settings—no need to switch to a separate node.
 
 ## **⚙️ Parameters**
 
@@ -186,7 +190,7 @@ For more control, use the **"QwenVL (Advanced)"** node. This gives you access to
 | **attention\_mode** | Attention mechanism: auto (Sage→Flash→SDPA), sage, flash\_attention\_2, sdpa | auto | auto, sage, flash\_attention\_2, sdpa | Standard & Advanced |
 | **preset\_prompt** | A selection of pre-defined prompts for common tasks. | "Describe this..." | Any text | Standard & Advanced |
 | **custom\_prompt** | Overrides the preset prompt if provided. |  | Any text | Standard & Advanced |
-| **max\_tokens** | Maximum number of new tokens to generate. | 1024 | 64-2048 | Standard & Advanced |
+| **max\_tokens** | Maximum number of new tokens to generate. | 512 | 64-32768 | Standard & Advanced |
 | **keep\_model\_loaded** | Keep the model in VRAM for faster subsequent runs. | True | True/False | Standard & Advanced |
 | **seed** | A seed for reproducible results. | 1 | 1 \- 2^64-1 | Standard & Advanced |
 | **temperature** | Controls randomness. Higher values \= more creative. (Used when num\_beams is 1). | 0.6 | 0.1-1.0 | Advanced Only |
