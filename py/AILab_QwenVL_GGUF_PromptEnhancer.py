@@ -118,7 +118,7 @@ class AILab_QwenVL_GGUF_PromptEnhancer:
                 "prompt_text": ("STRING", {"default": "", "multiline": True, "tooltip": "Prompt text to enhance. Leave blank to just emit the preset instruction."}),
                 "preset_system_prompt": (styles, {"default": default_style}),
                 "custom_system_prompt": ("STRING", {"default": "", "multiline": True}),
-                "max_tokens": ("INT", {"default": 256, "min": 32, "max": 1024}),
+                "max_tokens": ("INT", {"default": 256, "min": 32, "max": 32768}),
                 "temperature": ("FLOAT", {"default": 0.7, "min": 0.1, "max": 1.0}),
                 "top_p": ("FLOAT", {"default": 0.9, "min": 0.0, "max": 1.0}),
                 "repetition_penalty": ("FLOAT", {"default": 1.1, "min": 0.5, "max": 2.0}),
@@ -280,6 +280,7 @@ class AILab_QwenVL_GGUF_PromptEnhancer:
         top_p,
         repetition_penalty,
         seed,
+        custom_mode=False,
     ):
         def _looks_like_planning(text: str) -> bool:
             if not text:
@@ -309,6 +310,9 @@ class AILab_QwenVL_GGUF_PromptEnhancer:
             return (response["choices"][0].get("message", {}).get("content", "") or "").strip()
 
         raw = _call(system_prompt, user_prompt, float(temperature), int(seed))
+        if custom_mode:
+            return raw
+
         cleaned = clean_model_output(raw, OutputCleanConfig(mode="prompt"))
 
         # If the model only emitted thinking/planning (common with some Qwen variants),
@@ -349,28 +353,31 @@ class AILab_QwenVL_GGUF_PromptEnhancer:
         pbar.update_absolute(1, 3, None)
 
         style_entry = self.styles.get(preset_system_prompt, {})
-        system_prompt = (custom_system_prompt.strip() or style_entry.get("system_prompt") or "").strip()
+        custom_system = (custom_system_prompt or "").strip()
+        has_custom_system = bool(custom_system)
+        system_prompt = (custom_system or style_entry.get("system_prompt") or "").strip()
         if not system_prompt:
             raise ValueError("system_prompt is empty; check system_prompts.json or preset selection.")
-        system_prompt = (
-            f"{system_prompt}\n\n"
-            "Return only the final prompt text. No preface, no explanations, no analysis, no JSON, no markdown fences, and no <think>.\n"
-            "Do not write planning steps (no 'First', 'Next', 'Then') and do not use first-person ('I', 'we')."
-        )
-        user_prompt = prompt_text.strip() or "Describe a scene vividly."
-        merged_prompt = user_prompt
+        if not has_custom_system:
+            system_prompt = (
+                f"{system_prompt}\n\n"
+                "Return only the final prompt text. No preface, no explanations, no analysis, no JSON, no markdown fences, and no <think>.\n"
+                "Do not write planning steps (no 'First', 'Next', 'Then') and do not use first-person ('I', 'we')."
+            )
+        user_prompt = (prompt_text or "").strip() or "Describe a scene vividly."
 
         self._load_model(model_name, device)
         pbar.update_absolute(2, 3, None)
 
         enhanced = self._invoke_llama(
             system_prompt=system_prompt,
-            user_prompt=merged_prompt,
+            user_prompt=user_prompt,
             max_tokens=max_tokens,
             temperature=temperature,
             top_p=top_p,
             repetition_penalty=repetition_penalty,
             seed=seed,
+            custom_mode=has_custom_system,
         )
         if english_output:
             translated = self._invoke_llama(
@@ -387,6 +394,8 @@ class AILab_QwenVL_GGUF_PromptEnhancer:
                 seed=seed + 1,
             )
             final = clean_model_output(translated, OutputCleanConfig(mode="prompt")) or translated.strip()
+        elif has_custom_system:
+            final = enhanced.strip()
         else:
             final = clean_model_output(enhanced, OutputCleanConfig(mode="prompt")) or enhanced.strip()
 

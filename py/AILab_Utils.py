@@ -399,6 +399,22 @@ def extract_h3_prompt_fields(text: str) -> dict:
     return result
 
 
+def iter_image_batch(tensor) -> list:
+    if tensor is None:
+        return []
+    if isinstance(tensor, (list, tuple)):
+        items = []
+        for item in tensor:
+            items.extend(iter_image_batch(item))
+        return items
+    if torch.is_tensor(tensor) or isinstance(tensor, np.ndarray):
+        if tensor.ndim == 4:
+            return [tensor[i] for i in range(tensor.shape[0])]
+        if tensor.ndim == 3:
+            return [tensor]
+    return []
+
+
 def tensor_to_pil(tensor, max_side: int | None = None) -> Image.Image | None:
     """Convert a PyTorch tensor [C, H, W] or [1, H, W, C] to a PIL Image, with optional aspect-ratio downscaling."""
     if tensor is None:

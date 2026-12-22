@@ -76,7 +76,7 @@ class AILab_QwenVL_PromptEnhancer(QwenVLBase):
                 "prompt_text": ("STRING", {"default": "", "multiline": True, "tooltip": "Prompt text to enhance. Leave blank to just emit the preset instruction."}),
                 "enhancement_style": (styles, {"default": default_style}),
                 "custom_system_prompt": ("STRING", {"default": "", "multiline": True}),
-                "max_tokens": ("INT", {"default": 256, "min": 32, "max": 1024}),
+                "max_tokens": ("INT", {"default": 256, "min": 32, "max": 32768}),
                 "temperature": ("FLOAT", {"default": 0.7, "min": 0.1, "max": 1.0}),
                 "top_p": ("FLOAT", {"default": 0.9, "min": 0.0, "max": 1.0}),
                 "repetition_penalty": ("FLOAT", {"default": 1.1, "min": 0.5, "max": 2.0}),
@@ -102,12 +102,18 @@ class AILab_QwenVL_PromptEnhancer(QwenVLBase):
         keep_model_loaded,
         seed,
     ):
-        base_instruction = custom_system_prompt.strip() or self.STYLES.get(
-            enhancement_style,
-            next(iter(self.STYLES.values()), ""),
-        )
-        user_prompt = prompt_text.strip() or "Describe a scene vividly."
-        merged_prompt = f"{base_instruction}\n\n{user_prompt}".strip()
+        custom_system = (custom_system_prompt or "").strip()
+        user_prompt = (prompt_text or "").strip() or "Describe a scene vividly."
+        if custom_system:
+            system_prompt = custom_system
+            merged_prompt = user_prompt
+        else:
+            system_prompt = ""
+            base_instruction = self.STYLES.get(
+                enhancement_style,
+                next(iter(self.STYLES.values()), ""),
+            )
+            merged_prompt = f"{base_instruction}\n\n{user_prompt}".strip()
         if model_name in HF_TEXT_MODELS:
             enhanced = self._invoke_text(
                 model_name,
@@ -120,6 +126,7 @@ class AILab_QwenVL_PromptEnhancer(QwenVLBase):
                 repetition_penalty,
                 keep_model_loaded,
                 seed,
+                system_prompt=system_prompt,
             )
         else:
             enhanced = self._invoke_qwen(
@@ -135,6 +142,7 @@ class AILab_QwenVL_PromptEnhancer(QwenVLBase):
                 repetition_penalty,
                 keep_model_loaded,
                 seed,
+                system_prompt=system_prompt,
             )
         return (enhanced.strip(),)
 
@@ -152,6 +160,7 @@ class AILab_QwenVL_PromptEnhancer(QwenVLBase):
         repetition_penalty,
         keep_model_loaded,
         seed,
+        system_prompt="",
     ):
         output = self.run(
             model_name=model_name,
@@ -171,6 +180,7 @@ class AILab_QwenVL_PromptEnhancer(QwenVLBase):
             attention_mode=attention_mode,
             use_torch_compile=use_torch_compile,
             device=device,
+            custom_system_prompt=system_prompt,
         )
         return output[0]
 
@@ -232,6 +242,7 @@ class AILab_QwenVL_PromptEnhancer(QwenVLBase):
         repetition_penalty,
         keep_model_loaded,
         seed,
+        system_prompt="",
     ):
         torch.manual_seed(seed)
         self._load_text_model(model_name, quantization, device)
@@ -242,18 +253,20 @@ class AILab_QwenVL_PromptEnhancer(QwenVLBase):
             device_choice = device
 
         if getattr(self.text_tokenizer, "chat_template", None):
-            # Instruct models must be prompted through their chat template, otherwise
-            # they treat the prompt as a document to continue (echoing the instructions,
-            # drifting into unrelated text) instead of answering it.
+            messages = []
+            if system_prompt:
+                messages.append({"role": "system", "content": system_prompt})
+            messages.append({"role": "user", "content": prompt})
             encoded = self.text_tokenizer.apply_chat_template(
-                [{"role": "user", "content": prompt}],
+                messages,
                 add_generation_prompt=True,
                 return_tensors="pt",
                 return_dict=True,
             )
             inputs = {k: v.to(device_choice) for k, v in encoded.items()}
         else:
-            inputs = self.text_tokenizer(prompt, return_tensors="pt").to(device_choice)
+            raw_prompt = f"{system_prompt}\n\n{prompt}".strip() if system_prompt else prompt
+            inputs = self.text_tokenizer(raw_prompt, return_tensors="pt").to(device_choice)
         kwargs = {
             "max_new_tokens": max_tokens,
             "repetition_penalty": repetition_penalty,

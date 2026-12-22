@@ -39,6 +39,7 @@ from AILab_Utils import (
     filter_kwargs_for_callable,
     load_system_prompts,
     parse_gguf_repos,
+    iter_image_batch,
     tensor_to_base64_png,
     sample_video_frames,
     resolve_safe_video_max_side,
@@ -432,9 +433,6 @@ class QwenVLGGUFBase:
             "top_k": top_k_val,
         }
         if device_kind == "cuda":
-            # Flash attention also covers the vision encoder (mtmd follows the model's setting). Without it the
-            # encoder reserves its full attention matrix for the largest image: 4.7 GB for Qwen3.8 27B, which
-            # pushed Q4_K_M past 24 GB, and a failed cudaMalloc in ggml aborts the whole ComfyUI process.
             llm_kwargs["flash_attn"] = True
         if has_mmproj and self.chat_handler is not None:
             llm_kwargs["chat_handler"] = self.chat_handler
@@ -463,6 +461,8 @@ class QwenVLGGUFBase:
         top_p: float,
         repetition_penalty: float,
         seed: int,
+        enable_thinking: bool = False,
+        preserve_raw_output: bool = False,
     ) -> str:
         if images_b64 and self.chat_handler is not None:
             content = [{"type": "text", "text": user_prompt}]
@@ -508,7 +508,16 @@ class QwenVLGGUFBase:
                 print(f"[QwenVL] Tokens: completion={completion_tokens}, time={elapsed:.2f}s, speed={tok_s:.2f} tok/s")
 
         content = (result.get("choices") or [{}])[0].get("message", {}).get("content", "")
-        cleaned = clean_model_output(str(content or ""), OutputCleanConfig(mode="text"))
+        clean_cfg = OutputCleanConfig(
+            mode="text",
+            strip_think=not enable_thinking,
+            strip_code_fences=not preserve_raw_output,
+            strip_role_prefixes=not preserve_raw_output,
+            strip_json_wrappers=not preserve_raw_output,
+            strip_leading_preamble=not preserve_raw_output,
+            strip_planning=False,
+        )
+        cleaned = clean_model_output(str(content or ""), clean_cfg)
         return cleaned.strip()
 
     def run(
@@ -533,6 +542,8 @@ class QwenVLGGUFBase:
         top_k: int | None,
         pool_size: int | None,
         video_frame_size: str = "auto",
+        custom_system_prompt: str = "",
+        enable_thinking: bool = False,
     ):
         torch.manual_seed(int(seed))
 
@@ -545,9 +556,10 @@ class QwenVLGGUFBase:
 
         images_b64: list[str] = []
         if image is not None:
-            img = _tensor_to_base64_png(image, max_side=1280)
-            if img:
-                images_b64.append(img)
+            for img_tensor in iter_image_batch(image):
+                img = _tensor_to_base64_png(img_tensor, max_side=1280)
+                if img:
+                    images_b64.append(img)
         if video is not None:
             video_max_side = _resolve_safe_video_max_side(
                 video,
@@ -578,11 +590,19 @@ class QwenVLGGUFBase:
 
             if images_b64 and self.chat_handler is None:
                 print("[QwenVL] Warning: images provided but this model entry has no mmproj_file; images will be ignored")
-            text = self._invoke(
-                system_prompt=(
+            custom_system = (custom_system_prompt or "").strip()
+            has_custom_system = bool(custom_system)
+            if has_custom_system:
+                system_prompt = custom_system
+            elif enable_thinking:
+                system_prompt = "You are a helpful vision-language assistant."
+            else:
+                system_prompt = (
                     "You are a helpful vision-language assistant. "
                     "Answer directly with the final answer only. No <think> and no reasoning."
-                ),
+                )
+            text = self._invoke(
+                system_prompt=system_prompt,
                 user_prompt=prompt,
                 images_b64=images_b64 if self.chat_handler is not None else [],
                 max_tokens=max_tokens,
@@ -590,6 +610,8 @@ class QwenVLGGUFBase:
                 top_p=top_p,
                 repetition_penalty=repetition_penalty,
                 seed=seed,
+                enable_thinking=enable_thinking,
+                preserve_raw_output=has_custom_system,
             )
             pbar.update_absolute(3, 3, None)
             return (text,)
@@ -614,77 +636,6 @@ class AILab_QwenVL_GGUF(QwenVLGGUFBase):
         preferred_prompt = "🖼️ Detailed Description"
         default_prompt = preferred_prompt if preferred_prompt in prompts else prompts[0]
 
-        return {
-            "required": {
-                "model_name": (model_keys, {"default": default_model}),
-                "preset_prompt": (prompts, {"default": default_prompt}),
-                "custom_prompt": ("STRING", {"default": "", "multiline": True}),
-                "max_tokens": ("INT", {"default": 512, "min": 64, "max": 2048}),
-                "keep_model_loaded": ("BOOLEAN", {"default": True}),
-                "seed": ("INT", {"default": 1, "min": 1, "max": 2**32 - 1}),
-            },
-            "optional": {
-                "image": ("IMAGE",),
-                "video": ("IMAGE",),
-            },
-        }
-
-    RETURN_TYPES = ("STRING",)
-    RETURN_NAMES = ("RESPONSE",)
-    FUNCTION = "process"
-    CATEGORY = "🧪AILab/QwenVL"
-
-    def process(
-        self,
-        model_name,
-        preset_prompt,
-        custom_prompt,
-        max_tokens,
-        keep_model_loaded,
-        seed,
-        image=None,
-        video=None,
-    ):
-        return self.run(
-            model_name=model_name,
-            preset_prompt=preset_prompt,
-            custom_prompt=custom_prompt,
-            image=image,
-            video=video,
-            frame_count=16,
-            max_tokens=max_tokens,
-            temperature=0.6,
-            top_p=0.9,
-            repetition_penalty=1.2,
-            seed=seed,
-            keep_model_loaded=keep_model_loaded,
-            device="auto",
-            ctx=None,
-            n_batch=None,
-            gpu_layers=None,
-            image_max_tokens=None,
-            top_k=None,
-            pool_size=None,
-            video_frame_size="auto",
-        )
-
-
-class AILab_QwenVL_GGUF_Advanced(QwenVLGGUFBase):
-    @classmethod
-    def VALIDATE_INPUTS(cls, **kwargs):
-        return True
-
-    @classmethod
-    def INPUT_TYPES(cls):
-        catalog = _load_gguf_vl_catalog()
-        all_models = catalog.get("models") or {}
-        model_keys = sorted(list(all_models.keys())) or ["(edit gguf_models.json)"]
-        default_model = model_keys[0]
-
-        prompts = PRESET_PROMPTS or ["🖼️ Detailed Description"]
-        preferred_prompt = "🖼️ Detailed Description"
-        default_prompt = preferred_prompt if preferred_prompt in prompts else prompts[0]
-
         num_gpus = torch.cuda.device_count()
         gpu_list = [f"cuda:{i}" for i in range(num_gpus)]
         device_options = ["auto", "cpu", "mps"] + gpu_list
@@ -692,10 +643,16 @@ class AILab_QwenVL_GGUF_Advanced(QwenVLGGUFBase):
         return {
             "required": {
                 "model_name": (model_keys, {"default": default_model}),
-                "device": (device_options, {"default": "auto"}),
                 "preset_prompt": (prompts, {"default": default_prompt}),
                 "custom_prompt": ("STRING", {"default": "", "multiline": True}),
-                "max_tokens": ("INT", {"default": 512, "min": 64, "max": 4096}),
+                "max_tokens": ("INT", {"default": 512, "min": 64, "max": 32768}),
+                "keep_model_loaded": ("BOOLEAN", {"default": True}),
+                "seed": ("INT", {"default": 1, "min": 1, "max": 2**32 - 1}),
+            },
+            "optional": {
+                "image": ("IMAGE",),
+                "video": ("IMAGE",),
+                "device": (device_options, {"default": "auto"}),
                 "temperature": ("FLOAT", {"default": 0.6, "min": 0.0, "max": 2.0}),
                 "top_p": ("FLOAT", {"default": 0.9, "min": 0.0, "max": 1.0}),
                 "repetition_penalty": ("FLOAT", {"default": 1.2, "min": 0.5, "max": 2.0}),
@@ -707,12 +664,8 @@ class AILab_QwenVL_GGUF_Advanced(QwenVLGGUFBase):
                 "image_max_tokens": ("INT", {"default": 4096, "min": 256, "max": 1024000, "step": 256}),
                 "top_k": ("INT", {"default": 0, "min": 0, "max": 32768}),
                 "pool_size": ("INT", {"default": 4194304, "min": 1048576, "max": 10485760, "step": 524288}),
-                "keep_model_loaded": ("BOOLEAN", {"default": True}),
-                "seed": ("INT", {"default": 1, "min": 1, "max": 2**32 - 1}),
-            },
-            "optional": {
-                "image": ("IMAGE",),
-                "video": ("IMAGE",),
+                "custom_system_prompt": ("STRING", {"default": "", "multiline": True, "tooltip": "Optional system prompt overriding the default assistant instruction."}),
+                "enable_thinking": ("BOOLEAN", {"default": False, "tooltip": "Enable thinking/reasoning mode on supported Qwen models."}),
             },
         }
 
@@ -724,25 +677,27 @@ class AILab_QwenVL_GGUF_Advanced(QwenVLGGUFBase):
     def process(
         self,
         model_name,
-        device,
         preset_prompt,
         custom_prompt,
         max_tokens,
-        temperature,
-        top_p,
-        repetition_penalty,
-        frame_count,
-        video_frame_size,
-        ctx,
-        n_batch,
-        gpu_layers,
-        image_max_tokens,
-        top_k,
-        pool_size,
         keep_model_loaded,
         seed,
         image=None,
         video=None,
+        device="auto",
+        temperature=0.6,
+        top_p=0.9,
+        repetition_penalty=1.2,
+        frame_count=16,
+        video_frame_size="auto",
+        ctx=None,
+        n_batch=None,
+        gpu_layers=None,
+        image_max_tokens=None,
+        top_k=None,
+        pool_size=None,
+        custom_system_prompt="",
+        enable_thinking=False,
     ):
         return self.run(
             model_name=model_name,
@@ -765,15 +720,15 @@ class AILab_QwenVL_GGUF_Advanced(QwenVLGGUFBase):
             top_k=top_k,
             pool_size=pool_size,
             video_frame_size=video_frame_size,
+            custom_system_prompt=custom_system_prompt,
+            enable_thinking=enable_thinking,
         )
 
 
 NODE_CLASS_MAPPINGS = {
     "AILab_QwenVL_GGUF": AILab_QwenVL_GGUF,
-    "AILab_QwenVL_GGUF_Advanced": AILab_QwenVL_GGUF_Advanced,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "AILab_QwenVL_GGUF": "QwenVL (GGUF)",
-    "AILab_QwenVL_GGUF_Advanced": "QwenVL Advanced (GGUF)",
 }
