@@ -29,6 +29,9 @@ ComfyUI-QwenVL 为 ComfyUI 提供全方位的视觉语言与深度推理能力�
 ![QwenVL_V2.4.0 nodes](https://github.com/user-attachments/assets/6eb1a7cf-a564-4cdd-b8b7-c870403159e5)
 
   * **多图 Batch、Thinking 开关与自定义 System Prompt**：`image` 输入支持完整批量多图，新增 `enable_thinking` 与 `custom_system_prompt` 选项，提示词增强器在自定义 System Prompt 下完整保留 JSON 等结构化输出，并将 `max_tokens` 上限提升至 `32768`。
+
+![QwenVL_V2.4.0 Multi-Image Batch](https://github.com/user-attachments/assets/2a773e52-ca3c-4dbd-90d9-21b6e40b51e4)
+
   * **GGUF CUDA Flash Attention**：CUDA 环境下自动开启 Flash Attention，显著降低 27B 等大尺寸视觉模型显存占用，避免 24GB 显卡 OOM。
 * **2026/09/13**: **v2.3.2** 支持自定义/跨盘模型路径与 hf-mirror 下载加速！ [[更新说明](update.md#release-notes-v232-2026-09-13)]
   * **外置盘与跨盘模型直通支持**：直接读取存放于其他盘或现有目录的 HuggingFace 和 GGUF 模型，跳过重复联网下载。无缝兼容 ComfyUI 的 `extra_model_paths.yaml`（不区分大小写支持 `LLM` / `llm` 和 `gguf`），保持 `custom_models.json` 配置纯净统一。
