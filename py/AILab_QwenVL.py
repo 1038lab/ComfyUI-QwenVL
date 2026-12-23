@@ -984,10 +984,170 @@ class AILab_QwenVL(QwenVLBase):
         )
 
 
+class AILab_QwenVL_Loader:
+    """Loads a Qwen-VL model once and hands out a reusable handle.
+
+    Reuses QwenVLBase's load_model()/clear() as a model holder (composition, no
+    duplicated loading logic). Pair with AILab_QwenVL_Generate(_Advanced) so the
+    same loaded model can answer multiple preset prompts without reloading.
+    """
+
+    def __init__(self):
+        self.holder = QwenVLBase()
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        load_model_configs()
+        models = list(HF_VL_MODELS.keys())
+        default_model = models[0] if models else "Qwen3-VL-4B-Instruct"
+
+        num_gpus = torch.cuda.device_count()
+        gpu_list = [f"cuda:{i}" for i in range(num_gpus)]
+        device_options = ["auto", "cpu", "mps"] + gpu_list
+
+        return {
+            "required": {
+                "model_name": (models, {"default": default_model, "tooltip": TOOLTIPS["model_name"]}),
+                "quantization": (Quantization.get_values(), {"default": Quantization.FP16.value, "tooltip": TOOLTIPS["quantization"]}),
+                "attention_mode": (ATTENTION_MODES, {"default": "auto", "tooltip": TOOLTIPS["attention_mode"]}),
+                "use_torch_compile": ("BOOLEAN", {"default": False, "tooltip": TOOLTIPS["use_torch_compile"]}),
+                "device": (device_options, {"default": "auto", "tooltip": TOOLTIPS["device"]}),
+            },
+        }
+
+    RETURN_TYPES = ("QWENVL_MODEL",)
+    RETURN_NAMES = ("qwenvl_model",)
+    FUNCTION = "load"
+    CATEGORY = "🧪AILab/QwenVL"
+
+    def load(self, model_name, quantization, attention_mode, use_torch_compile, device):
+        # keep_model_loaded=True: this node's whole purpose is to keep the model
+        # resident between runs so downstream Generate nodes can reuse it. It still
+        # reloads automatically if any of the loading parameters change.
+        load_args = (model_name, quantization, attention_mode, use_torch_compile, device, True)
+        # Remembered so a Generate node can reload the model if another Generate node
+        # cleared it (keep_model_loaded=False): ComfyUI caches this node's output and
+        # will not re-run load() while its inputs are unchanged.
+        self.holder.loader_args = load_args
+        self.holder.load_model(*load_args)
+        return (self.holder,)
+
+
+def _run_generate(qwenvl_model, preset_prompt, custom_prompt, image, video, frame_count, max_tokens, temperature, top_p, num_beams, repetition_penalty, seed, keep_model_loaded, video_frame_size="auto", system_prompt="", enable_thinking=False):
+    if qwenvl_model is None:
+        raise RuntimeError("[QwenVL] No model connected. Connect a QwenVL Model Loader node.")
+    if qwenvl_model.model is None:
+        loader_args = getattr(qwenvl_model, "loader_args", None)
+        if loader_args is None:
+            raise RuntimeError("[QwenVL] No model loaded. Connect and run a QwenVL Model Loader node first.")
+        print("[QwenVL] Shared model was released earlier, reloading...")
+        qwenvl_model.load_model(*loader_args)
+
+    pbar = ProgressBar(2)
+    torch.manual_seed(seed)
+    prompt = SYSTEM_PROMPTS.get(preset_prompt, preset_prompt)
+    if custom_prompt and custom_prompt.strip():
+        prompt = custom_prompt.strip()
+
+    pbar.update_absolute(1, 2, None)
+
+    try:
+        text = qwenvl_model.generate(
+            prompt,
+            image,
+            video,
+            frame_count,
+            max_tokens,
+            temperature,
+            top_p,
+            num_beams,
+            repetition_penalty,
+            video_frame_size=video_frame_size,
+            system_prompt=system_prompt,
+            enable_thinking=enable_thinking,
+        )
+        pbar.update_absolute(2, 2, None)
+        return (text,)
+    finally:
+        if not keep_model_loaded:
+            qwenvl_model.clear()
+
+class AILab_QwenVL_Generate:
+    @classmethod
+    def INPUT_TYPES(cls):
+        prompts = PRESET_PROMPTS or ["Describe this image in detail."]
+        preferred_prompt = "🖼️ Detailed Description"
+        default_prompt = preferred_prompt if preferred_prompt in prompts else prompts[0]
+        return {
+            "required": {
+                "qwenvl_model": ("QWENVL_MODEL", {"tooltip": "Model handle from a QwenVL Model Loader node."}),
+                "preset_prompt": (prompts, {"default": default_prompt, "tooltip": TOOLTIPS["preset_prompt"]}),
+                "custom_prompt": ("STRING", {"default": "", "multiline": True, "tooltip": TOOLTIPS["custom_prompt"]}),
+                "max_tokens": ("INT", {"default": 512, "min": 64, "max": 32768, "tooltip": TOOLTIPS["max_tokens"]}),
+                "keep_model_loaded": ("BOOLEAN", {"default": True, "tooltip": TOOLTIPS["keep_model_loaded"]}),
+                "seed": ("INT", {"default": 1, "min": 1, "max": 2**32 - 1, "tooltip": TOOLTIPS["seed"]}),
+            },
+            "optional": {
+                "image": ("IMAGE",),
+                "video": ("IMAGE",),
+            },
+        }
+
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("RESPONSE",)
+    FUNCTION = "process"
+    CATEGORY = "🧪AILab/QwenVL"
+
+    def process(self, qwenvl_model, preset_prompt, custom_prompt, max_tokens, keep_model_loaded, seed, image=None, video=None):
+        return _run_generate(qwenvl_model, preset_prompt, custom_prompt, image, video, 16, max_tokens, 0.6, 0.9, 1, 1.2, seed, keep_model_loaded)
+
+class AILab_QwenVL_Generate_Advanced:
+    @classmethod
+    def INPUT_TYPES(cls):
+        prompts = PRESET_PROMPTS or ["Describe this image in detail."]
+        preferred_prompt = "🖼️ Detailed Description"
+        default_prompt = preferred_prompt if preferred_prompt in prompts else prompts[0]
+        return {
+            "required": {
+                "qwenvl_model": ("QWENVL_MODEL", {"tooltip": "Model handle from a QwenVL Model Loader node."}),
+                "preset_prompt": (prompts, {"default": default_prompt, "tooltip": TOOLTIPS["preset_prompt"]}),
+                "custom_prompt": ("STRING", {"default": "", "multiline": True, "tooltip": TOOLTIPS["custom_prompt"]}),
+                "max_tokens": ("INT", {"default": 512, "min": 64, "max": 32768, "tooltip": TOOLTIPS["max_tokens"]}),
+                "temperature": ("FLOAT", {"default": 0.6, "min": 0.1, "max": 1.0, "tooltip": TOOLTIPS["temperature"]}),
+                "top_p": ("FLOAT", {"default": 0.9, "min": 0.0, "max": 1.0, "tooltip": TOOLTIPS["top_p"]}),
+                "num_beams": ("INT", {"default": 1, "min": 1, "max": 8, "tooltip": TOOLTIPS["num_beams"]}),
+                "repetition_penalty": ("FLOAT", {"default": 1.2, "min": 0.5, "max": 2.0, "tooltip": TOOLTIPS["repetition_penalty"]}),
+                "frame_count": ("INT", {"default": 16, "min": 1, "max": 64, "tooltip": TOOLTIPS["frame_count"]}),
+                "video_frame_size": (["auto", "384", "448", "512", "768", "original"], {"default": "auto", "tooltip": TOOLTIPS["video_frame_size"]}),
+                "keep_model_loaded": ("BOOLEAN", {"default": True, "tooltip": TOOLTIPS["keep_model_loaded"]}),
+                "seed": ("INT", {"default": 1, "min": 1, "max": 2**32 - 1, "tooltip": TOOLTIPS["seed"]}),
+            },
+            "optional": {
+                "image": ("IMAGE",),
+                "video": ("IMAGE",),
+                "custom_system_prompt": ("STRING", {"default": "", "multiline": True, "tooltip": "Optional system prompt prepended to the conversation."}),
+                "enable_thinking": ("BOOLEAN", {"default": False, "tooltip": "Enable thinking/reasoning mode on supported Qwen models."}),
+            },
+        }
+
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("RESPONSE",)
+    FUNCTION = "process"
+    CATEGORY = "🧪AILab/QwenVL"
+
+    def process(self, qwenvl_model, preset_prompt, custom_prompt, max_tokens, temperature, top_p, num_beams, repetition_penalty, frame_count, video_frame_size, keep_model_loaded, seed, image=None, video=None, custom_system_prompt="", enable_thinking=False):
+        return _run_generate(qwenvl_model, preset_prompt, custom_prompt, image, video, frame_count, max_tokens, temperature, top_p, num_beams, repetition_penalty, seed, keep_model_loaded, video_frame_size=video_frame_size, system_prompt=custom_system_prompt, enable_thinking=enable_thinking)
+
 NODE_CLASS_MAPPINGS = {
     "AILab_QwenVL": AILab_QwenVL,
+    "AILab_QwenVL_Loader": AILab_QwenVL_Loader,
+    "AILab_QwenVL_Generate": AILab_QwenVL_Generate,
+    "AILab_QwenVL_Generate_Advanced": AILab_QwenVL_Generate_Advanced,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "AILab_QwenVL": "QwenVL",
+    "AILab_QwenVL_Loader": "QwenVL Model Loader",
+    "AILab_QwenVL_Generate": "QwenVL Generate",
+    "AILab_QwenVL_Generate_Advanced": "QwenVL Generate (Advanced)",
 }
