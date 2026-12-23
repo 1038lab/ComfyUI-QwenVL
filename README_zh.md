@@ -1,13 +1,33 @@
+<div align="center">
+
+<img src="assets/QwenVL.svg" alt="ComfyUI-QwenVL Logo" width="120" />
+
 # **QwenVL for ComfyUI**
+
+<p>
+  <a href="https://github.com/1038lab/ComfyUI-QwenVL/stargazers"><img src="https://img.shields.io/github/stars/1038lab/ComfyUI-QwenVL?style=flat&logo=github&color=181717" alt="GitHub Stars" /></a>
+  <a href="https://huggingface.co/1038lab"><img src="https://img.shields.io/badge/Hugging%20Face-1038lab-FFD21E?style=flat&logo=huggingface&logoColor=FFD21E" alt="Hugging Face" /></a>
+  <a href="https://www.youtube.com/@Ai-Lab-1038"><img src="https://img.shields.io/badge/YouTube-%40Ai--Lab--1038-FF0000?style=flat&logo=youtube&logoColor=white" alt="YouTube" /></a>
+  <a href="https://x.com/1038lab"><img src="https://img.shields.io/badge/-%401038lab-181717?style=flat&logo=x&logoColor=white" alt="X" /></a>
+  <a href="https://registry.comfy.org/publishers/ailab/nodes/comfyui-qwenvl"><img src="https://img.shields.io/badge/Comfy%20Registry-ComfyUI--QwenVL-0066FF?style=flat" alt="Comfy Registry" /></a>
+  <a href="https://github.com/1038lab/ComfyUI-QwenVL/blob/main/LICENSE"><img src="https://img.shields.io/github/license/1038lab/ComfyUI-QwenVL?style=flat&color=blue" alt="License" /></a>
+</p>
+
+[English](README.md) | **中文**
+
+</div>
 
 ComfyUI-QwenVL 为 ComfyUI 提供全方位的视觉语言与深度推理能力。全面支持阿里巴巴 Qwen3-VL 全系列模型（2B 至 32B，含 Instruct 与 Thinking 深度思考版）、Qwen3.5-VL、Qwen3.6-VL (MoE 混合专家)、Qwen3.8-VL 与 Qwen2.5-VL，以及纯文本 Qwen3 提示词增强器。基于 GGUF (llama.cpp) 与 Transformers (PyTorch + SageAttention) 高性能双后端架构，支持即时图像理解、智能自适应视频长序列分析与零配置自定义模型扩展。
 
-![QwenVL_V1.1.0](https://github.com/user-attachments/assets/13e89746-a04e-41a3-9026-7079b29e149c)
+![QwenVL_V2.4.0](https://github.com/user-attachments/assets/761ea542-a56e-4076-8af0-95c93fa92cea)
 
 ## **📰 新闻与更新**
 
 * **2026/12/22**: **v2.4.0** 节点合二为一（可折叠 Advanced 面板）、多图批量输入、Thinking 开关与 GGUF CUDA Flash Attention！ [[更新说明](update.md#release-notes-v240-2026-12-22)]
   * **普通/高级节点合二为一**：`QwenVL` 与 `QwenVL (GGUF)` 整合全部高级参数，默认保持精简界面，点击底部 **Advanced** 按钮即可一键展开/折叠。原 Advanced 节点已移入 Legacy 兼容层（菜单中隐藏），并**将在未来 1–2 个版本后正式删除**，请老用户尽快将工作流迁移至合并后的 `QwenVL` / `QwenVL (GGUF)` 节点。
+
+![QwenVL_V2.4.0 nodes](https://github.com/user-attachments/assets/6eb1a7cf-a564-4cdd-b8b7-c870403159e5)
+
   * **多图 Batch、Thinking 开关与自定义 System Prompt**：`image` 输入支持完整批量多图，新增 `enable_thinking` 与 `custom_system_prompt` 选项，提示词增强器在自定义 System Prompt 下完整保留 JSON 等结构化输出，并将 `max_tokens` 上限提升至 `32768`。
   * **GGUF CUDA Flash Attention**：CUDA 环境下自动开启 Flash Attention，显著降低 27B 等大尺寸视觉模型显存占用，避免 24GB 显卡 OOM。
 * **2026/09/13**: **v2.3.2** 支持自定义/跨盘模型路径与 hf-mirror 下载加速！ [[更新说明](update.md#release-notes-v232-2026-09-13)]
@@ -32,6 +52,9 @@ ComfyUI-QwenVL 为 ComfyUI 提供全方位的视觉语言与深度推理能力�
   * **GGUF 节点**: 支持 llama.cpp 后端的 GGUF 格式模型
   * **提示词增强器**: 专用的文本提示词优化节点
 * **2025/11/10**: **v1.1.0** 运行时重构，新增注意力模式选择器、Flash-Attention 自动检测、更智能的缓存机制 [[更新](https://github.com/1038lab/ComfyUI-QwenVL/blob/main/update.md#version-110-20251110)]
+
+![QwenVL_V1.1.0](https://github.com/user-attachments/assets/13e89746-a04e-41a3-9026-7079b29e149c)
+
 * **2025/10/31**: **v1.0.4** 支持自定义模型 [[更新](https://github.com/1038lab/ComfyUI-QwenVL/blob/main/update.md#version-104-20251031)]
 * **2025/10/22**: **v1.0.3** 更新模型列表 [[更新](https://github.com/1038lab/ComfyUI-QwenVL/blob/main/update.md#version-103-20251022)]
 * **2025/10/17**: **v1.0.0** 初始版本发布
