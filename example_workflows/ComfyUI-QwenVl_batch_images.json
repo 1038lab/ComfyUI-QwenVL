@@ -1,0 +1,902 @@
+{
+  "id": "b1b52a7e-e128-4de3-83e0-2238301079ca",
+  "revision": 0,
+  "last_node_id": 39,
+  "last_link_id": 38,
+  "nodes": [
+    {
+      "id": 20,
+      "type": "AILab_QwenVL_GGUF",
+      "pos": [
+        -920.6731532586462,
+        -1742.0836883899299
+      ],
+      "size": [
+        340,
+        278
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "ComfyUI-QwenVL",
+        "ver": "1b67b443918801f571714bab636edc1845b7002a",
+        "ue_properties": {
+          "version": "8.0.2",
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "title_regex": null,
+          "input_regex": null,
+          "group_regex": null,
+          "title_regex_invert": false,
+          "input_regex_invert": false,
+          "group_regex_invert": false,
+          "apply_to_unrepeated": 0,
+          "send_to_any": 0,
+          "string_to_combo": 0,
+          "repeated_type_rule": 0,
+          "group_restricted": 0,
+          "color_restricted": 0
+        },
+        "Node name for S&R": "AILab_QwenVL_GGUF",
+        "aux_id": "1038lab/ComfyUI-QwenVL"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 37
+        },
+        {
+          "name": "video",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "RESPONSE",
+          "type": "STRING",
+          "links": [
+            38
+          ]
+        }
+      ],
+      "widgets_values": [
+        "Huihui-Qwen3.5-4B-abliterated.Q4_K_M.gguf",
+        "🖼️ Ultra Detailed Description",
+        "",
+        512,
+        true,
+        3216012516,
+        "randomize",
+        "auto",
+        0.6,
+        0.9,
+        1.2,
+        16,
+        "auto",
+        8192,
+        512,
+        -1,
+        4096,
+        0,
+        4194304,
+        "",
+        false
+      ],
+      "widgets_values_named": {
+        "model_name": "Huihui-Qwen3.5-4B-abliterated.Q4_K_M.gguf",
+        "preset_prompt": "🖼️ Ultra Detailed Description",
+        "custom_prompt": "",
+        "max_tokens": 512,
+        "keep_model_loaded": true,
+        "seed": 3216012516,
+        "control_after_generate": "randomize",
+        "device": "auto",
+        "temperature": 0.6,
+        "top_p": 0.9,
+        "repetition_penalty": 1.2,
+        "frame_count": 16,
+        "video_frame_size": "auto",
+        "ctx": 8192,
+        "n_batch": 512,
+        "gpu_layers": -1,
+        "image_max_tokens": 4096,
+        "top_k": 0,
+        "pool_size": 4194304,
+        "custom_system_prompt": "",
+        "enable_thinking": false
+      },
+      "color": "#474539",
+      "bgcolor": "#474539"
+    },
+    {
+      "id": 24,
+      "type": "AILab_LoadImageBatch",
+      "pos": [
+        -1644.6835030905147,
+        -1742.0836883899299
+      ],
+      "size": [
+        300,
+        340
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfyui-rmbg",
+        "ver": "a1ca256ce5ef3d2d990935415bad76c4269aa80d",
+        "ue_properties": {
+          "version": "8.0.2",
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "title_regex": null,
+          "input_regex": null,
+          "group_regex": null,
+          "title_regex_invert": false,
+          "input_regex_invert": false,
+          "group_regex_invert": false,
+          "apply_to_unrepeated": 0,
+          "send_to_any": 0,
+          "string_to_combo": 0,
+          "repeated_type_rule": 0,
+          "group_restricted": 0,
+          "color_restricted": 0
+        },
+        "Node name for S&R": "AILab_LoadImageBatch"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "shape": 6,
+          "type": "IMAGE",
+          "links": [
+            25
+          ]
+        },
+        {
+          "name": "MASK",
+          "shape": 6,
+          "type": "MASK",
+          "links": null
+        },
+        {
+          "name": "WIDTH",
+          "shape": 6,
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "HEIGHT",
+          "shape": 6,
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "T:\\imgs",
+        "lanczos",
+        0,
+        1,
+        "longest_side",
+        0,
+        0,
+        1,
+        "sequential"
+      ],
+      "widgets_values_named": {
+        "path_or_urls": "T:\\imgs",
+        "upscale_method": "lanczos",
+        "megapixels": 0,
+        "scale_by": 1,
+        "resize_mode": "longest_side",
+        "size": 0,
+        "batch_size": 0,
+        "start_from": 1,
+        "sort_method": "sequential"
+      },
+      "color": "#2e3e57",
+      "bgcolor": "#4b5b73"
+    },
+    {
+      "id": 25,
+      "type": "AILab_ImagePreview",
+      "pos": [
+        -1302.6783281745804,
+        -1742.0836883899299
+      ],
+      "size": [
+        339.9999999999999,
+        1304.2029017471011
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfyui-rmbg",
+        "ver": "a1ca256ce5ef3d2d990935415bad76c4269aa80d",
+        "ue_properties": {
+          "version": "8.0.2",
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "title_regex": null,
+          "input_regex": null,
+          "group_regex": null,
+          "title_regex_invert": false,
+          "input_regex_invert": false,
+          "group_regex_invert": false,
+          "apply_to_unrepeated": 0,
+          "send_to_any": 0,
+          "string_to_combo": 0,
+          "repeated_type_rule": 0,
+          "group_restricted": 0,
+          "color_restricted": 0
+        },
+        "Node name for S&R": "AILab_ImagePreview"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 25
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            37
+          ]
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "color": "#2e3e57",
+      "bgcolor": "#4b5b73"
+    },
+    {
+      "id": 29,
+      "type": "BatchImagesNode",
+      "pos": [
+        -1120.2792064882362,
+        -2332.9445683768545
+      ],
+      "size": [
+        140,
+        86
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.49.1",
+        "ue_properties": {
+          "version": "8.0.2",
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "title_regex": null,
+          "input_regex": null,
+          "group_regex": null,
+          "title_regex_invert": false,
+          "input_regex_invert": false,
+          "group_regex_invert": false,
+          "apply_to_unrepeated": 0,
+          "send_to_any": 0,
+          "string_to_combo": 0,
+          "repeated_type_rule": 0,
+          "group_restricted": 0,
+          "color_restricted": 0
+        },
+        "Node name for S&R": "BatchImagesNode"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "images.image0",
+          "type": "IMAGE",
+          "link": 32
+        },
+        {
+          "name": "images.image1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 33
+        },
+        {
+          "name": "images.image2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 34
+        },
+        {
+          "name": "images.image3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "type": "AILab_LoadImageSimple",
+      "pos": [
+        -1644.4574474967937,
+        -2526.9865642879868
+      ],
+      "size": [
+        300,
+        166
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfyui-rmbg",
+        "ver": "a1ca256ce5ef3d2d990935415bad76c4269aa80d",
+        "ue_properties": {
+          "version": "8.0.2",
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "title_regex": null,
+          "input_regex": null,
+          "group_regex": null,
+          "title_regex_invert": false,
+          "input_regex_invert": false,
+          "group_regex_invert": false,
+          "apply_to_unrepeated": 0,
+          "send_to_any": 0,
+          "string_to_combo": 0,
+          "repeated_type_rule": 0,
+          "group_restricted": 0,
+          "color_restricted": 0
+        },
+        "Node name for S&R": "AILab_LoadImageSimple"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            32
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        },
+        {
+          "name": "WIDTH",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "HEIGHT",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "",
+        "",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image_path_or_URL": "",
+        "image": "",
+        "upload": "image"
+      },
+      "color": "#2e3e57",
+      "bgcolor": "#4b5b73"
+    },
+    {
+      "id": 34,
+      "type": "AILab_LoadImageSimple",
+      "pos": [
+        -1644.6835030905147,
+        -2312.9445683768545
+      ],
+      "size": [
+        300,
+        166
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfyui-rmbg",
+        "ver": "a1ca256ce5ef3d2d990935415bad76c4269aa80d",
+        "ue_properties": {
+          "version": "8.0.2",
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "title_regex": null,
+          "input_regex": null,
+          "group_regex": null,
+          "title_regex_invert": false,
+          "input_regex_invert": false,
+          "group_regex_invert": false,
+          "apply_to_unrepeated": 0,
+          "send_to_any": 0,
+          "string_to_combo": 0,
+          "repeated_type_rule": 0,
+          "group_restricted": 0,
+          "color_restricted": 0
+        },
+        "Node name for S&R": "AILab_LoadImageSimple"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            33
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        },
+        {
+          "name": "WIDTH",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "HEIGHT",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "",
+        "",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image_path_or_URL": "",
+        "image": "",
+        "upload": "image"
+      },
+      "color": "#2e3e57",
+      "bgcolor": "#4b5b73"
+    },
+    {
+      "id": 35,
+      "type": "AILab_LoadImageSimple",
+      "pos": [
+        -1644.1629772794388,
+        -2091.4367868974678
+      ],
+      "size": [
+        300,
+        166
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfyui-rmbg",
+        "ver": "a1ca256ce5ef3d2d990935415bad76c4269aa80d",
+        "ue_properties": {
+          "version": "8.0.2",
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "title_regex": null,
+          "input_regex": null,
+          "group_regex": null,
+          "title_regex_invert": false,
+          "input_regex_invert": false,
+          "group_regex_invert": false,
+          "apply_to_unrepeated": 0,
+          "send_to_any": 0,
+          "string_to_combo": 0,
+          "repeated_type_rule": 0,
+          "group_restricted": 0,
+          "color_restricted": 0
+        },
+        "Node name for S&R": "AILab_LoadImageSimple"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            34
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        },
+        {
+          "name": "WIDTH",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "HEIGHT",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "",
+        "",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image_path_or_URL": "",
+        "image": "",
+        "upload": "image"
+      },
+      "color": "#2e3e57",
+      "bgcolor": "#4b5b73"
+    },
+    {
+      "id": 36,
+      "type": "AILab_QwenVL_GGUF",
+      "pos": [
+        -920.6731532586462,
+        -2332.9445683768545
+      ],
+      "size": [
+        340,
+        278
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "ComfyUI-QwenVL",
+        "ver": "1b67b443918801f571714bab636edc1845b7002a",
+        "ue_properties": {
+          "version": "8.0.2",
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "title_regex": null,
+          "input_regex": null,
+          "group_regex": null,
+          "title_regex_invert": false,
+          "input_regex_invert": false,
+          "group_regex_invert": false,
+          "apply_to_unrepeated": 0,
+          "send_to_any": 0,
+          "string_to_combo": 0,
+          "repeated_type_rule": 0,
+          "group_restricted": 0,
+          "color_restricted": 0
+        },
+        "Node name for S&R": "AILab_QwenVL_GGUF",
+        "aux_id": "1038lab/ComfyUI-QwenVL"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 35
+        },
+        {
+          "name": "video",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "RESPONSE",
+          "type": "STRING",
+          "links": [
+            36
+          ]
+        }
+      ],
+      "widgets_values": [
+        "Huihui-Qwen3.5-4B-abliterated.Q4_K_M.gguf",
+        "🖼️ Ultra Detailed Description",
+        "",
+        512,
+        true,
+        3216012516,
+        "randomize",
+        "auto",
+        0.6,
+        0.9,
+        1.2,
+        16,
+        "auto",
+        8192,
+        512,
+        -1,
+        4096,
+        0,
+        4194304,
+        "",
+        false
+      ],
+      "widgets_values_named": {
+        "model_name": "Huihui-Qwen3.5-4B-abliterated.Q4_K_M.gguf",
+        "preset_prompt": "🖼️ Ultra Detailed Description",
+        "custom_prompt": "",
+        "max_tokens": 512,
+        "keep_model_loaded": true,
+        "seed": 3216012516,
+        "control_after_generate": "randomize",
+        "device": "auto",
+        "temperature": 0.6,
+        "top_p": 0.9,
+        "repetition_penalty": 1.2,
+        "frame_count": 16,
+        "video_frame_size": "auto",
+        "ctx": 8192,
+        "n_batch": 512,
+        "gpu_layers": -1,
+        "image_max_tokens": 4096,
+        "top_k": 0,
+        "pool_size": 4194304,
+        "custom_system_prompt": "",
+        "enable_thinking": false
+      },
+      "color": "#474539",
+      "bgcolor": "#474539"
+    },
+    {
+      "id": 37,
+      "type": "iToolsPreviewText",
+      "pos": [
+        -521.0671000290561,
+        -2332.9445683768545
+      ],
+      "size": [
+        528.3198527758678,
+        443.7748886952594
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfyui-itools",
+        "ver": "a8f2fef227ca5b0cb9321c39ac7b874a906b1a5b",
+        "ue_properties": {
+          "version": "8.0.2",
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "title_regex": null,
+          "input_regex": null,
+          "group_regex": null,
+          "title_regex_invert": false,
+          "input_regex_invert": false,
+          "group_regex_invert": false,
+          "apply_to_unrepeated": 0,
+          "send_to_any": 0,
+          "string_to_combo": 0,
+          "repeated_type_rule": 0,
+          "group_restricted": 0,
+          "color_restricted": 0
+        },
+        "Node name for S&R": "iToolsPreviewText"
+      },
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 36
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text",
+          "shape": 6,
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "text2": ""
+      }
+    },
+    {
+      "id": 39,
+      "type": "iToolsPreviewText",
+      "pos": [
+        -521.0671000290561,
+        -1742.0836883899299
+      ],
+      "size": [
+        528.3198527758678,
+        443.7748886952594
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfyui-itools",
+        "ver": "a8f2fef227ca5b0cb9321c39ac7b874a906b1a5b",
+        "ue_properties": {
+          "version": "8.0.2",
+          "widget_ue_connectable": {},
+          "input_ue_unconnectable": {},
+          "title_regex": null,
+          "input_regex": null,
+          "group_regex": null,
+          "title_regex_invert": false,
+          "input_regex_invert": false,
+          "group_regex_invert": false,
+          "apply_to_unrepeated": 0,
+          "send_to_any": 0,
+          "string_to_combo": 0,
+          "repeated_type_rule": 0,
+          "group_restricted": 0,
+          "color_restricted": 0
+        },
+        "Node name for S&R": "iToolsPreviewText"
+      },
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 38
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text",
+          "shape": 6,
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "text2": ""
+      }
+    }
+  ],
+  "links": [
+    [
+      25,
+      24,
+      0,
+      25,
+      0,
+      "IMAGE"
+    ],
+    [
+      32,
+      33,
+      0,
+      29,
+      1,
+      "IMAGE"
+    ],
+    [
+      33,
+      34,
+      0,
+      29,
+      2,
+      "IMAGE"
+    ],
+    [
+      34,
+      35,
+      0,
+      29,
+      3,
+      "IMAGE"
+    ],
+    [
+      35,
+      29,
+      0,
+      36,
+      0,
+      "IMAGE"
+    ],
+    [
+      36,
+      36,
+      0,
+      37,
+      0,
+      "STRING"
+    ],
+    [
+      37,
+      25,
+      0,
+      20,
+      0,
+      "IMAGE"
+    ],
+    [
+      38,
+      20,
+      0,
+      39,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Batch Images",
+      "bounding": [
+        -1654.6835030905147,
+        -2596.9865642879868,
+        1671.9362558373264,
+        717.8168846063918
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Batch image with Path loader",
+      "bounding": [
+        -1654.6835030905147,
+        -1812.0836883899299,
+        1671.9362558373264,
+        1384.2029017471011
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.5498771573753277,
+      "offset": [
+        2390.818405992171,
+        2910.3704221227545
+      ]
+    },
+    "frontendVersion": "1.61.21",
+    "workflowRendererVersion": "LG",
+    "VHS_latentpreview": false,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": true,
+    "VHS_KeepIntermediate": true,
+    "ue_links": [],
+    "links_added_by_ue": []
+  },
+  "version": 0.4,
+  "seed_widgets": {
+    "20": 5,
+    "36": 5
+  }
+}
