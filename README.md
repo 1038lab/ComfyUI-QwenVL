@@ -28,6 +28,9 @@ The ComfyUI-QwenVL suite brings Alibaba Cloud’s next-generation vision-languag
 ![QwenVL_V2.4.0 nodes](https://github.com/user-attachments/assets/6eb1a7cf-a564-4cdd-b8b7-c870403159e5)
 
   * **Multi-Image Batch, Thinking Mode & Custom System Prompts**: Full image batch support on `image`, optional `enable_thinking` & `custom_system_prompt` controls, verbatim custom-system-prompt preservation for structured JSON enhancers (e.g. Qwen-Image-2.1), and `max_tokens` up to `32768`.
+
+![QwenVL_V2.4.0 Multi-Image Batch](https://github.com/user-attachments/assets/2a773e52-ca3c-4dbd-90d9-21b6e40b51e4)
+
   * **CUDA Flash Attention for GGUF**: Automatically enables Flash Attention on CUDA for GGUF vision encoders to prevent OOM on large 27B models.
 * **2026/09/13**: **v2.3.2** Custom File Directories & Mirror Download Acceleration! [[Update](update.md#release-notes-v232-2026-09-13)]
   * **Multi-Drive & Local Folder Support**: Directly load HuggingFace and GGUF models stored on other drives without re-downloading via seamless `extra_model_paths.yaml` integration (case-insensitive `LLM`/`llm` and `gguf`) or directory links.
