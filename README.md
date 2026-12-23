@@ -1,12 +1,32 @@
+<div align="center">
+
+<img src="assets/QwenVL.svg" alt="ComfyUI-QwenVL Logo" width="120" />
+
 # **QwenVL for ComfyUI**
+
+<p>
+  <a href="https://github.com/1038lab/ComfyUI-QwenVL/stargazers"><img src="https://img.shields.io/github/stars/1038lab/ComfyUI-QwenVL?style=flat&logo=github&color=181717" alt="GitHub Stars" /></a>
+  <a href="https://huggingface.co/1038lab"><img src="https://img.shields.io/badge/Hugging%20Face-1038lab-FFD21E?style=flat&logo=huggingface&logoColor=FFD21E" alt="Hugging Face" /></a>
+  <a href="https://www.youtube.com/@Ai-Lab-1038"><img src="https://img.shields.io/badge/YouTube-%40Ai--Lab--1038-FF0000?style=flat&logo=youtube&logoColor=white" alt="YouTube" /></a>
+  <a href="https://x.com/1038lab"><img src="https://img.shields.io/badge/-%401038lab-181717?style=flat&logo=x&logoColor=white" alt="X" /></a>
+  <a href="https://registry.comfy.org/publishers/ailab/nodes/comfyui-qwenvl"><img src="https://img.shields.io/badge/Comfy%20Registry-ComfyUI--QwenVL-0066FF?style=flat" alt="Comfy Registry" /></a>
+  <a href="https://github.com/1038lab/ComfyUI-QwenVL/blob/main/LICENSE"><img src="https://img.shields.io/github/license/1038lab/ComfyUI-QwenVL?style=flat&color=blue" alt="License" /></a>
+</p>
+
+**English** | [中文](README_zh.md)
+
+</div>
 
 The ComfyUI-QwenVL suite brings Alibaba Cloud’s next-generation vision-language and reasoning models into ComfyUI. Featuring native support for the full Qwen3-VL family (2B to 32B, Instruct & Thinking variants), Qwen3.5-VL, Qwen3.6-VL (MoE), Qwen3.8-VL, and Qwen2.5-VL, alongside text-only Qwen3 prompt enhancers. Powered by a high-performance dual-engine architecture (GGUF via llama.cpp & PyTorch via Transformers + SageAttention), it delivers ultra-fast image perception, long-sequence video analysis with intelligent token-budget auto-scaling, and zero-config custom model expansion.
 
-![QwenVL_V1.1.0](https://github.com/user-attachments/assets/13e89746-a04e-41a3-9026-7079b29e149c)
+![QwenVL_V2.4.0](https://github.com/user-attachments/assets/761ea542-a56e-4076-8af0-95c93fa92cea)
 
 ## **📰 News & Updates**
 * **2026/12/22**: **v2.4.0** Unified Nodes with Collapsible Advanced Panel, Multi-Image Batch, Thinking Mode & CUDA Flash Attention! [[Update](update.md#release-notes-v240-2026-12-22)]
   * **Unified Nodes with Advanced Toggle**: Merged `QwenVL (Advanced)` and `QwenVL Advanced (GGUF)` into `QwenVL` and `QwenVL (GGUF)` with a one-click collapsible **Advanced** button. The old Advanced nodes have been moved to legacy compatibility mode (hidden from menus) and **will be removed in 1–2 future releases**—please update existing workflows soon.
+
+![QwenVL_V2.4.0 nodes](https://github.com/user-attachments/assets/6eb1a7cf-a564-4cdd-b8b7-c870403159e5)
+
   * **Multi-Image Batch, Thinking Mode & Custom System Prompts**: Full image batch support on `image`, optional `enable_thinking` & `custom_system_prompt` controls, verbatim custom-system-prompt preservation for structured JSON enhancers (e.g. Qwen-Image-2.1), and `max_tokens` up to `32768`.
   * **CUDA Flash Attention for GGUF**: Automatically enables Flash Attention on CUDA for GGUF vision encoders to prevent OOM on large 27B models.
 * **2026/09/13**: **v2.3.2** Custom File Directories & Mirror Download Acceleration! [[Update](update.md#release-notes-v232-2026-09-13)]
@@ -34,7 +54,11 @@ The ComfyUI-QwenVL suite brings Alibaba Cloud’s next-generation vision-languag
 > Install llama-cpp-python before running GGUF nodes [instruction](docs/LLAMA_CPP_PYTHON_VISION_INSTALL.md)
 > 
 ![600346260_122188475918461193_3763807942053883496_n](https://github.com/user-attachments/assets/bc9450d9-1695-452d-9e46-f05a4bf315de)
-* **2025/11/10**: **v1.1.0** Runtime overhaul with attention-mode selector, flash-attn auto detection, smarter caching, and quantization/torch.compile controls in both nodes. [[Update](https://github.com/1038lab/ComfyUI-QwenVL/blob/main/update.md#version-110-20251110)]
+* **2025/11/10**: **v1.1.0** Runtime overhaul with attention-mode selector, flash-attn auto detection, smarter caching, and quantization/torch.compile controls in both nodes. [[Update]
+
+![QwenVL_V1.1.0](https://github.com/user-attachments/assets/13e89746-a04e-41a3-9026-7079b29e149c)
+
+(https://github.com/1038lab/ComfyUI-QwenVL/blob/main/update.md#version-110-20251110)]
 * **2025/10/31**: **v1.0.4** Custom Models Supported [[Update](https://github.com/1038lab/ComfyUI-QwenVL/blob/main/update.md#version-104-20251031)]
 * **2025/10/22**: **v1.0.3** Models list updated [[Update](https://github.com/1038lab/ComfyUI-QwenVL/blob/main/update.md#version-103-20251022)]
 * **2025/10/17**: **v1.0.0** Initial Release  
