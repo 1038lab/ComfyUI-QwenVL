@@ -16,7 +16,7 @@
   - When a `custom_system_prompt` is provided to `QwenVL Prompt Enhancer` or `QwenVL Prompt Enhancer (GGUF)`, the node now respects your prompt verbatim without appending conflicting anti-JSON/anti-`<think>` rules or overriding it on retry.
 - **Expanded Token Limit** (#196): Raised `max_tokens` ceiling up to `32768` across `QwenVL`, `QwenVL (GGUF)`, and both Prompt Enhancer nodes so long thinking outputs are never cut off.
 
-![QwenVL_V2.4.0 Multi-Image Batch](example_workflows\ComfyUI-QwenVl_batch_images.jpg)
+![QwenVL_V2.4.0 Multi-Image Batch](example_workflows/ComfyUI-QwenVl_batch_images.jpg)
 
 ### Performance & Documentation Fixes
 - **GGUF CUDA Flash Attention** (PR #194): Automatically enables `flash_attn=True` for CUDA GGUF models (when supported by the installed `llama-cpp-python` build), significantly reducing vision-encoder VRAM usage on large models such as Qwen3.8-27B and preventing 24 GB GPU OOM crashes.
